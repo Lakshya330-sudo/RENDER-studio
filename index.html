@@ -1,0 +1,2913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RENDER Studio — Brand to Instagram Carousels</title>
+    <!-- Google Fonts import -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Jost:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* CSS variables based on design.md */
+        :root {
+            --paper: #F5F2ED;
+            --surface: #FFFFFF;
+            --ink: #111111;
+            --ink-muted: #555555;
+            --orange: #E85D00;
+            --orange-dim: #C44E00;
+            
+            --space-xs: 8px;
+            --space-sm: 16px;
+            --space-md: 24px;
+            --space-lg: 40px;
+            --space-xl: 64px;
+            
+            --header-font: 'DM Serif Display', 'Playfair Display', Georgia, serif;
+            --body-font: 'Jost', 'Inter', sans-serif;
+        }
+
+        html.dark {
+            --paper: #141210;
+            --surface: #1E1B18;
+            --ink: #F0EDE8;
+            --ink-muted: #999693;
+            --orange: #F07030;
+        }
+
+        /* Base Body and Ambient Dots */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--paper);
+            font-family: var(--body-font);
+            color: var(--ink);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            box-sizing: border-box;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -1;
+            background-image: radial-gradient(circle, var(--ink) 1.2px, transparent 1.2px);
+            background-size: 24px 24px;
+            opacity: 0.06;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        html.dark body::before {
+            opacity: 0.10;
+        }
+
+        *, *:before, *:after {
+            box-sizing: inherit;
+        }
+
+        /* Typography */
+        h1, h2, h3 {
+            font-family: var(--header-font);
+            margin: 0;
+            font-weight: 700;
+        }
+
+        h2 {
+            font-size: 24px;
+            line-height: 1.2;
+            margin-bottom: var(--space-xs);
+        }
+
+        p {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-top: 0;
+            margin-bottom: var(--space-sm);
+        }
+
+        small {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--ink-muted);
+        }
+
+        /* General Forms & Inputs */
+        input[type="text"], input[type="number"], textarea, select {
+            width: 100%;
+            background: var(--surface);
+            border: 2px solid var(--ink);
+            color: var(--ink);
+            font-family: var(--body-font);
+            font-size: 13px;
+            padding: 10px;
+            border-radius: 0;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus, textarea:focus, select:focus {
+            border-color: var(--orange);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--ink);
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        /* Card Surface Styles */
+        .card {
+            background: var(--surface);
+            border: 2px solid var(--ink);
+            box-shadow: 6px 6px 0px var(--ink);
+            padding: 24px;
+            border-radius: 0;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 8px 8px 0px var(--ink);
+        }
+
+        .card-subtle {
+            background: var(--surface);
+            border: 2px solid var(--ink);
+            box-shadow: 3px 3px 0px var(--ink);
+            padding: 12px;
+            border-radius: 0;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: var(--orange);
+            color: #FFFFFF;
+            border: 2px solid var(--ink);
+            box-shadow: 4px 4px 0px var(--ink);
+            padding: 10px 18px;
+            font-family: var(--body-font);
+            font-weight: 600;
+            font-size: 12px;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            border-radius: 0;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-xs);
+        }
+
+        .btn-primary:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px var(--ink);
+        }
+
+        .btn-primary:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px var(--ink);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--ink);
+            border: 2px solid var(--ink);
+            box-shadow: 4px 4px 0px var(--ink);
+            padding: 10px 18px;
+            font-family: var(--body-font);
+            font-weight: 600;
+            font-size: 12px;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            border-radius: 0;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.1s ease, color 0.1s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-xs);
+        }
+
+        .btn-secondary:hover {
+            background: var(--ink);
+            color: var(--paper);
+        }
+
+        .btn-secondary:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px var(--ink);
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 8px;
+            border: 1.5px solid var(--ink);
+            font-family: var(--body-font);
+            font-weight: 600;
+            font-size: 10px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            border-radius: 0;
+            cursor: pointer;
+            background: transparent;
+            color: var(--ink);
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .tag.active {
+            background: var(--orange);
+            color: #FFFFFF;
+            border-color: var(--orange);
+        }
+
+        hr {
+            border: none;
+            border-top: 2px solid var(--ink);
+            margin: var(--space-md) 0;
+        }
+
+        /* HEADER STRIP */
+        .nav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+            border-bottom: 2px solid var(--ink);
+            height: 60px;
+            padding: 0 24px;
+            box-sizing: border-box;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .logo-box {
+            width: 32px;
+            height: 32px;
+            background: var(--orange);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--body-font);
+            font-weight: 700;
+            font-size: 16px;
+            border: 2px solid var(--ink);
+        }
+
+        .nav-brand {
+            font-family: var(--body-font);
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            margin-left: 8px;
+        }
+
+        .header-badge {
+            border: 1.5px solid var(--ink);
+            padding: 4px 8px;
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-left: var(--space-sm);
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--ink-muted);
+            margin-right: var(--space-sm);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--ink);
+            display: inline-block;
+        }
+
+        .btn-toggle-theme {
+            background: var(--surface);
+            color: var(--ink);
+            border: 2px solid var(--ink);
+            box-shadow: 2px 2px 0px var(--ink);
+            padding: 6px 12px;
+            font-family: var(--body-font);
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-right: var(--space-sm);
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        .btn-toggle-theme:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 3px 3px 0px var(--ink);
+        }
+
+        .btn-toggle-theme:active {
+            transform: translate(1px, 1px);
+            box-shadow: 1px 1px 0px var(--ink);
+        }
+
+        .user-profile-box {
+            width: 32px;
+            height: 32px;
+            background: var(--ink);
+            color: var(--paper);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--body-font);
+            font-weight: 600;
+            font-size: 14px;
+            border: 2px solid var(--ink);
+        }
+
+        /* MAIN SPLIT-SCREEN WORKSPACE */
+        .main-app-layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 380px;
+            border-right: 2px solid var(--ink);
+            background: var(--surface);
+            overflow-y: auto;
+            padding: 24px;
+            box-sizing: border-box;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .sidebar-section-header {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            display: flex;
+            align-items: center;
+            margin-bottom: var(--space-sm);
+            color: var(--ink-muted);
+        }
+
+        .sidebar-section-header::after {
+            content: "";
+            flex-grow: 1;
+            margin-left: var(--space-sm);
+            border-top: 1.5px solid var(--ink);
+            opacity: 0.2;
+        }
+
+        /* Scanned Profile */
+        .brand-identity-profile {
+            display: flex;
+            gap: var(--space-sm);
+            align-items: center;
+        }
+
+        .brand-logo-square {
+            width: 44px;
+            height: 44px;
+            background: var(--ink);
+            color: var(--paper);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--header-font);
+            font-size: 18px;
+            font-weight: bold;
+            border: 2px solid var(--ink);
+            flex-shrink: 0;
+        }
+
+        .brand-profile-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-profile-name {
+            font-weight: 700;
+            font-size: 13px;
+            line-height: 1.2;
+        }
+
+        .brand-profile-sub {
+            font-size: 11px;
+            color: var(--ink-muted);
+            line-height: 1.3;
+        }
+
+        /* Color Swatches (Pantone Cards) */
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .palette-swatch-card {
+            background: var(--surface);
+            border: 2px solid var(--ink);
+            box-shadow: 3px 3px 0px var(--ink);
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .palette-swatch-color {
+            height: 44px;
+            border-bottom: 2px solid var(--ink);
+        }
+
+        .palette-swatch-info {
+            padding: 6px 4px;
+            display: flex;
+            flex-direction: column;
+            font-size: 8px;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .palette-swatch-name {
+            text-transform: uppercase;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .palette-swatch-hex {
+            color: var(--ink-muted);
+            font-family: monospace;
+        }
+
+        /* Typeface Custom Preview */
+        .typeface-preview-box {
+            border: 2px solid var(--ink);
+            padding: 12px;
+            background: var(--paper);
+            font-size: 16px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        /* Product Photos Grid */
+        .product-photos-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-xs);
+        }
+
+        .btn-upload-text {
+            background: transparent;
+            border: none;
+            color: var(--orange);
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .product-photos-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .product-photo-item {
+            aspect-ratio: 1/1;
+            border: 2px solid var(--ink);
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .product-photo-item .delete-btn {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: var(--ink);
+            color: var(--paper);
+            border: none;
+            width: 14px;
+            height: 14px;
+            font-size: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* RIGHT CONTENT CONTAINER */
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 40px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+        }
+
+        /* DIRECTION CARD */
+        .direction-card {
+            background: var(--surface);
+            border: 2px solid var(--ink);
+            box-shadow: 6px 6px 0px var(--ink);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .direction-textarea {
+            border: none;
+            border-bottom: 2px solid var(--ink);
+            background: transparent;
+            font-family: var(--body-font);
+            font-size: 18px;
+            font-weight: 500;
+            padding: 10px 0;
+            width: 100%;
+            height: 80px;
+            resize: none;
+            outline: none;
+            color: var(--ink);
+        }
+
+        .direction-bottom-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Stepper ideas count */
+        .stepper-container {
+            display: inline-flex;
+            align-items: center;
+            border: 2px solid var(--ink);
+        }
+
+        .stepper-btn {
+            width: 32px;
+            height: 32px;
+            background: var(--surface);
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--ink);
+            transition: background 0.15s ease;
+        }
+
+        .stepper-btn:hover {
+            background: var(--paper);
+        }
+
+        .stepper-btn:active {
+            background: var(--ink);
+            color: var(--paper);
+        }
+
+        .stepper-value {
+            width: 40px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            border-left: 2px solid var(--ink);
+            border-right: 2px solid var(--ink);
+            background: var(--surface);
+        }
+
+        /* POST IDEAS LIST */
+        .post-ideas-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: var(--space-sm);
+        }
+
+        .post-ideas-title {
+            font-family: var(--header-font);
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .post-ideas-title span {
+            color: var(--orange);
+        }
+
+        /* Post Cards - Horizontal */
+        .post-idea-horizontal-card {
+            display: grid;
+            grid-template-columns: 160px 1fr 180px;
+            gap: var(--space-md);
+            background: var(--surface);
+            border: 2px solid var(--ink);
+            box-shadow: 6px 6px 0px var(--ink);
+            padding: 24px;
+            margin-bottom: var(--space-md);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .post-idea-horizontal-card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 8px 8px 0px var(--ink);
+        }
+
+        .post-card-preview-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+
+        .post-card-preview-deck-container {
+            width: 140px;
+            height: 140px;
+            position: relative;
+            cursor: pointer;
+            margin-bottom: var(--space-xs);
+        }
+
+        .mini-slide-deck-card {
+            position: absolute;
+            width: 110px;
+            height: 110px;
+            border: 2px solid var(--ink);
+            box-shadow: 2px 2px 0px var(--ink);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 8px;
+            top: 15px;
+            left: 15px;
+            transform-origin: center bottom;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.15), z-index 0.4s ease;
+        }
+
+        /* Stacking order and initial slight rotations to look stacked */
+        /* Slide 1 (top of deck) */
+        .mini-slide-deck-card:nth-child(1) {
+            z-index: 3;
+            transform: rotate(0deg) translate(0, 0);
+        }
+        /* Slide 2 (middle of deck) */
+        .mini-slide-deck-card:nth-child(2) {
+            z-index: 2;
+            transform: rotate(-4deg) translate(-4px, -2px);
+        }
+        /* Slide 3 (bottom of deck) */
+        .mini-slide-deck-card:nth-child(3) {
+            z-index: 1;
+            transform: rotate(4deg) translate(4px, 2px);
+        }
+
+        /* Hover states - Triggered on hovering the parent horizontal card or the deck itself */
+        .post-idea-horizontal-card:hover .mini-slide-deck-card:nth-child(1),
+        .post-card-preview-deck-container:hover .mini-slide-deck-card:nth-child(1) {
+            transform: rotate(-12deg) translate(-22px, -6px);
+        }
+        .post-idea-horizontal-card:hover .mini-slide-deck-card:nth-child(2),
+        .post-card-preview-deck-container:hover .mini-slide-deck-card:nth-child(2) {
+            transform: rotate(0deg) translate(0px, -12px);
+        }
+        .post-idea-horizontal-card:hover .mini-slide-deck-card:nth-child(3),
+        .post-card-preview-deck-container:hover .mini-slide-deck-card:nth-child(3) {
+            transform: rotate(12deg) translate(22px, -6px);
+        }
+
+        .post-card-preview-indicator {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--ink-muted);
+        }
+
+        .post-card-preview-indicator-dots {
+            display: flex;
+            gap: 3px;
+        }
+
+        .post-card-preview-dot {
+            width: 5px;
+            height: 5px;
+            background: var(--ink-muted);
+            opacity: 0.4;
+        }
+
+        .post-card-preview-dot.active {
+            background: var(--orange);
+            opacity: 1;
+        }
+
+        .post-card-content-col {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-xs);
+        }
+
+        .post-card-badge-row {
+            display: flex;
+            gap: var(--space-xs);
+            align-items: center;
+        }
+
+        .post-card-badge-category {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border: 1.5px solid var(--ink);
+            padding: 2px 6px;
+        }
+
+        .post-card-title-text {
+            font-family: var(--header-font);
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .post-card-desc-text {
+            font-size: 12px;
+            color: var(--ink-muted);
+            margin-bottom: var(--space-xs);
+        }
+
+        .post-card-caption-textarea {
+            width: 100%;
+            height: 68px;
+            resize: none;
+            font-size: 12px;
+            line-height: 1.4;
+            padding: 8px;
+        }
+
+        .post-card-actions-col {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+            justify-content: flex-start;
+        }
+
+        .post-card-scheduled-time {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--orange);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            justify-content: center;
+            border: 1.5px solid var(--orange);
+            padding: 6px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        /* CONSOLE & PROGRESS MOCKS */
+        .console-log {
+            font-family: monospace;
+            background: #1e1e1e;
+            color: #a9ffaf;
+            padding: var(--space-sm);
+            border: 2px solid var(--ink);
+            font-size: 11px;
+            display: none;
+            max-height: 100px;
+            overflow-y: auto;
+            white-space: pre-line;
+            line-height: 1.4;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: var(--paper);
+            border: 1.5px solid var(--ink);
+            display: none;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--orange);
+            transition: width 0.1s ease;
+        }
+
+        /* MODAL OVERLAY */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(20, 18, 16, 0.7);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-md);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 1060px;
+            height: 90vh;
+            max-height: 780px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 0;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px var(--space-md);
+            border-bottom: 2px solid var(--ink);
+            background: var(--surface);
+        }
+
+        .modal-header-tabs {
+            display: flex;
+            gap: var(--space-sm);
+        }
+
+        .modal-tab {
+            padding: var(--space-xs) var(--space-sm);
+            border: 1.5px solid var(--ink);
+            background: transparent;
+            font-family: var(--body-font);
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .modal-tab.active {
+            background: var(--ink);
+            color: var(--paper);
+        }
+
+        .modal-close-btn {
+            background: transparent;
+            border: 2px solid var(--ink);
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 2px 2px 0px var(--ink);
+        }
+
+        .modal-close-btn:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 3px 3px 0px var(--ink);
+        }
+
+        .modal-body {
+            display: grid;
+            grid-template-columns: 1fr 440px;
+            height: calc(100% - 140px);
+            overflow: hidden;
+            background: var(--paper);
+        }
+
+        .modal-editor-panel {
+            padding: var(--space-md);
+            overflow-y: auto;
+            border-right: 2px solid var(--ink);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+            height: 100%;
+        }
+
+        .slide-navigator-row {
+            display: flex;
+            gap: var(--space-xs);
+            align-items: center;
+            overflow-x: auto;
+            padding-bottom: var(--space-xs);
+        }
+
+        .slide-nav-tab {
+            width: 36px;
+            height: 36px;
+            border: 2px solid var(--ink);
+            background: var(--surface);
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .slide-nav-tab.active {
+            background: var(--orange);
+            color: white;
+            border-color: var(--orange);
+        }
+
+        .add-slide-nav-btn {
+            width: 36px;
+            height: 36px;
+            border: 2px dashed var(--ink-muted);
+            background: transparent;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Preset color picker dots */
+        .preset-colors {
+            display: flex;
+            gap: var(--space-xs);
+            margin-top: 4px;
+            margin-bottom: var(--space-sm);
+        }
+
+        .preset-color-dot {
+            width: 24px;
+            height: 24px;
+            border: 1.5px solid var(--ink);
+            cursor: pointer;
+            border-radius: 50%;
+        }
+
+        .modal-preview-panel {
+            padding: var(--space-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--paper);
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        /* Instagram Mock */
+        .instagram-mock-container {
+            width: 100%;
+            max-width: 350px;
+            background: var(--surface);
+            border: 2px solid var(--ink);
+            box-shadow: 6px 6px 0px var(--ink);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .instagram-mock-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 10px;
+            border-bottom: 1.5px solid var(--ink);
+        }
+
+        .instagram-user-profile {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+
+        .instagram-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 1.5px solid var(--ink);
+            background: var(--orange);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 9px;
+            font-weight: bold;
+        }
+
+        .instagram-username {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .instagram-slide-canvas {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            position: relative;
+            background-color: var(--paper);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px;
+            box-sizing: border-box;
+            overflow: hidden;
+            border-bottom: 1.5px solid var(--ink);
+            transition: background 0.3s ease;
+        }
+
+        .slide-decorations {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .slide-layout-content {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            z-index: 2;
+        }
+
+        .slide-header-badge {
+            align-self: flex-start;
+            font-size: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            border-bottom: 1.5px solid var(--ink);
+            padding-bottom: 2px;
+        }
+
+        .slide-main-title {
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-top: auto;
+            margin-bottom: auto;
+        }
+
+        .slide-body-text {
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .slide-product-image {
+            width: 100%;
+            height: 120px;
+            border: 2px solid var(--ink);
+            box-shadow: 3px 3px 0px var(--ink);
+            background-size: cover;
+            background-position: center;
+            margin: 8px 0;
+        }
+
+        .slide-bullets {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin: auto 0;
+        }
+
+        .slide-bullet-item {
+            display: flex;
+            gap: var(--space-xs);
+            align-items: flex-start;
+        }
+
+        .slide-bullet-num {
+            font-weight: 700;
+            color: var(--orange);
+            font-family: var(--header-font);
+            font-size: 14px;
+        }
+
+        .slide-quote-text {
+            font-family: var(--header-font);
+            font-size: 16px;
+            font-style: italic;
+            text-align: center;
+            margin: auto 0;
+            line-height: 1.4;
+        }
+
+        .slide-quote-author {
+            text-align: center;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 600;
+        }
+
+        .slide-footer-branding {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 9px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--ink-muted);
+            border-top: 1px solid var(--ink);
+            padding-top: 8px;
+            margin-top: auto;
+        }
+
+        .instagram-mock-footer {
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .instagram-icons-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .instagram-left-icons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .instagram-icon svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+
+        .instagram-dots-nav {
+            display: flex;
+            gap: 4px;
+            justify-content: center;
+            flex-grow: 1;
+            margin-right: 30px;
+        }
+
+        .instagram-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--ink-muted);
+            opacity: 0.4;
+        }
+
+        .instagram-dot.active {
+            background: var(--orange);
+            opacity: 1;
+        }
+
+        .instagram-caption-preview {
+            font-size: 10px;
+            line-height: 1.3;
+        }
+
+        .preview-navigator {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-md);
+            margin-top: var(--space-sm);
+            width: 100%;
+        }
+
+        .nav-arrow {
+            width: 32px;
+            height: 32px;
+            border: 2px solid var(--ink);
+            background: var(--surface);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 2px 2px 0px var(--ink);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px var(--space-md);
+            border-top: 2px solid var(--ink);
+            background: var(--surface);
+        }
+
+        .scheduling-panel {
+            border: 2px solid var(--ink);
+            background: var(--surface);
+            padding: var(--space-md);
+            box-shadow: 4px 4px 0px var(--ink);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: var(--space-md);
+            right: var(--space-md);
+            background: var(--surface);
+            border: 2px solid var(--ink);
+            box-shadow: 6px 6px 0px var(--orange);
+            padding: 16px 24px;
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .modal-tab-content {
+            display: none;
+            flex-direction: column;
+            gap: var(--space-md);
+            height: 100%;
+        }
+
+        .modal-tab-content.active {
+            display: flex;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- FULL-WIDTH HEADER STRIP -->
+    <header class="nav-header">
+        <div style="display: flex; align-items: center;">
+            <div class="logo-box">R</div>
+            <div class="nav-brand">RENDER Studio</div>
+            <div class="header-badge">CAROUSEL STUDIO</div>
+        </div>
+        <div style="display: flex; align-items: center;">
+            <div class="connection-status">
+                <span class="status-dot"></span>
+                Instagram connected
+            </div>
+            <button id="mode-toggle" class="btn-toggle-theme" aria-label="Toggle dark mode">
+                <span id="toggle-icon-symbol">☾</span> <span id="toggle-text-label">Dark</span>
+            </button>
+            <div class="user-profile-box">A</div>
+        </div>
+    </header>
+
+    <div class="main-app-layout">
+        <!-- LEFT SIDEBAR: 01 / BRAND SOURCE -->
+        <aside class="sidebar">
+            <div>
+                <div class="sidebar-section-header">01 / BRAND SOURCE</div>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="brand-url" value="cambercoffee.co" placeholder="cambercoffee.co">
+                    <button class="btn-primary" id="scan-btn" style="flex-shrink:0; padding: 10px 14px;">Scan</button>
+                </div>
+                
+                <!-- Simulated Scanner Log Output -->
+                <div class="console-log" id="scanner-console"></div>
+                <div class="progress-bar-container" id="scanner-progress-container" style="margin-top: 8px;">
+                    <div class="progress-bar" id="scanner-progress"></div>
+                </div>
+
+                <!-- Brand Details Card -->
+                <div class="brand-identity-profile" id="brand-profile-box" style="margin-top: var(--space-sm);">
+                    <div class="brand-logo-square" id="brand-logo-preview">C</div>
+                    <div class="brand-profile-info">
+                        <span class="brand-profile-name" id="brand-name-preview">Camber Coffee Roasters</span>
+                        <span class="brand-profile-sub" id="brand-sub-preview">Small-batch, single-origin, roasted to order</span>
+                    </div>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;" id="vibe-tags-container">
+                    <!-- Dynamic Vibe Tags -->
+                </div>
+            </div>
+
+            <div>
+                <div class="sidebar-section-header">PALETTE</div>
+                <div class="palette-grid" id="palette-container">
+                    <!-- Dynamic Color Swatches -->
+                </div>
+                <input type="color" id="color-picker-input" style="display: none;">
+            </div>
+
+            <div>
+                <div class="sidebar-section-header">TYPEFACES</div>
+                
+                <div style="margin-bottom: var(--space-sm);">
+                    <label for="font-display-select">Display Font</label>
+                    <select id="font-display-select">
+                        <option value="DM Serif Display">DM Serif Display</option>
+                        <option value="Playfair Display">Playfair Display</option>
+                        <option value="Lora">Lora</option>
+                        <option value="Inter">Inter Bold</option>
+                    </select>
+                    <div class="typeface-preview-box" id="font-display-preview" style="font-family: var(--header-font);">
+                        Single Origin
+                    </div>
+                </div>
+
+                <div>
+                    <label for="font-body-select">Body Font</label>
+                    <select id="font-body-select">
+                        <option value="Jost">Jost</option>
+                        <option value="Inter">Inter</option>
+                        <option value="sans-serif">System Sans</option>
+                    </select>
+                    <div class="typeface-preview-box" id="font-body-preview" style="font-family: var(--body-font); font-size: 11px; font-weight: 500;">
+                        Crafted in small batches, roasted to order.
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="product-photos-header-row">
+                    <div class="sidebar-section-header" style="margin: 0; flex-grow: 1;">PRODUCT PHOTOS</div>
+                    <button class="btn-upload-text" id="upload-photo-link">+ UPLOAD</button>
+                    <input type="file" id="upload-photo-input" accept="image/*" style="display: none;">
+                </div>
+                <div class="product-photos-grid" id="product-photos-container">
+                    <!-- Product Photos Grid -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- RIGHT WORKSPACE: DIRECTION & IDEAS -->
+        <main class="content-area">
+            
+            <!-- 02 / DIRECTION -->
+            <section>
+                <div class="sidebar-section-header">02 / DIRECTION</div>
+                <div class="direction-card">
+                    <textarea class="direction-textarea" id="topic-input" placeholder="What should the posts be about?">Launch our new single-origin Ethiopian Yirgacheffe – floral, bright, limited release.</textarea>
+                    
+                    <div class="direction-bottom-row">
+                        <div style="display: flex; align-items: center; gap: var(--space-sm);">
+                            <span class="label" style="margin: 0;">IDEAS</span>
+                            <div class="stepper-container">
+                                <button class="stepper-btn" id="stepper-minus">-</button>
+                                <div class="stepper-value" id="stepper-value">3</div>
+                                <button class="stepper-btn" id="stepper-plus">+</button>
+                            </div>
+                        </div>
+                        <button class="btn-primary" id="generate-ideas-btn">+ Generate ideas</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- POST IDEAS LIST -->
+            <section style="flex-grow: 1; display: flex; flex-direction: column;">
+                <div class="post-ideas-header-row">
+                    <div class="post-ideas-title">Post ideas <span id="ideas-count-badge">3</span> <span style="font-size:14px; font-weight:600; color:var(--ink-muted); font-family:var(--body-font)">ideas</span></div>
+                    <small>Edit a caption, then render the carousel</small>
+                </div>
+
+                <div class="progress-bar-container" id="generator-progress-container" style="margin-bottom: 20px;">
+                    <div class="progress-bar" id="generator-progress"></div>
+                </div>
+
+                <div id="ideas-list-container">
+                    <!-- Dynamic horizontal cards -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- CAROUSEL BUILDER MODAL OVERLAY -->
+    <div class="modal-overlay" id="editor-modal">
+        <div class="card modal-card">
+            <!-- Modal Header Tabs -->
+            <div class="modal-header">
+                <div class="modal-header-tabs">
+                    <button class="modal-tab active" data-target="tab-editor">1. Edit Slides</button>
+                    <button class="modal-tab" data-target="tab-caption">2. Edit Caption</button>
+                    <button class="modal-tab" data-target="tab-schedule">3. Schedule Post</button>
+                </div>
+                <button class="modal-close-btn" id="close-modal-btn" aria-label="Close modal">&times;</button>
+            </div>
+
+            <!-- Modal Content Body -->
+            <div class="modal-body">
+                
+                <!-- Left Slide Configuration Form -->
+                <div class="modal-editor-panel">
+                    
+                    <div class="modal-tab-content active" id="tab-editor">
+                        <div>
+                            <label>Navigate Slides</label>
+                            <div class="slide-navigator-row" id="modal-slide-navigator">
+                                <!-- Dots or numbers -->
+                            </div>
+                        </div>
+
+                        <hr style="margin: 12px 0;">
+
+                        <div class="flex-col" style="display:flex; flex-direction:column; gap:12px;">
+                            <div>
+                                <label for="slide-template-select">Slide Layout Template</label>
+                                <select id="slide-template-select">
+                                    <option value="intro">Editorial Title (Intro)</option>
+                                    <option value="product-hero">Product Feature (Hero Image)</option>
+                                    <option value="split">Split Text & Image</option>
+                                    <option value="bullets">Key Benefits (List)</option>
+                                    <option value="quote">Testimonial / Quote</option>
+                                    <option value="cta">Call to Action (Outro)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label>Slide Background Color</label>
+                                <div class="preset-colors" id="slide-bg-colors-picker">
+                                    <!-- Colors selection dots -->
+                                </div>
+                            </div>
+
+                            <div id="editor-field-title">
+                                <label for="slide-title-input">Slide Title Text</label>
+                                <textarea id="slide-title-input" rows="2"></textarea>
+                            </div>
+
+                            <div id="editor-field-body">
+                                <label for="slide-body-input">Slide Body / Subtext</label>
+                                <textarea id="slide-body-input" rows="3"></textarea>
+                            </div>
+
+                            <div id="editor-field-bullets" class="hidden">
+                                <label>Bullet Points (one per line)</label>
+                                <textarea id="slide-bullets-input" rows="3" placeholder="Bullet 1&#10;Bullet 2&#10;Bullet 3"></textarea>
+                            </div>
+
+                            <div id="editor-field-image">
+                                <label>Slide Image</label>
+                                <div class="preset-colors" id="slide-image-picker" style="flex-wrap: wrap; gap:8px;">
+                                    <!-- Image swatches -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Edit Caption -->
+                    <div class="modal-tab-content" id="tab-caption">
+                        <div class="flex-col" style="height: 100%; display:flex; flex-direction:column;">
+                            <label for="modal-caption-textarea">Instagram Post Caption</label>
+                            <textarea id="modal-caption-textarea" style="flex-grow:1; min-height: 250px; resize: vertical; padding: 12px;"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Schedule Post -->
+                    <div class="modal-tab-content" id="tab-schedule">
+                        <div class="scheduling-panel">
+                            <h3 style="margin-top: 0; font-family: var(--body-font); font-size: 18px;">Queue Instagram Post</h3>
+                            <p style="font-size: 13px; color: var(--ink-muted);">Select the publication slot for this automated post queue.</p>
+                            
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+                                <div>
+                                    <label for="schedule-date">Select Date</label>
+                                    <input type="date" id="schedule-date">
+                                </div>
+                                <div>
+                                    <label for="schedule-time">Select Time</label>
+                                    <input type="time" id="schedule-time" value="09:00">
+                                </div>
+                            </div>
+
+                            <button class="btn-primary" id="confirm-schedule-btn" style="margin-top: 10px;">Confirm Schedule</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Mock Instagram Live Preview -->
+                <div class="modal-preview-panel">
+                    <div style="display:flex; flex-direction:column; align-items:center;">
+                        
+                        <div class="instagram-mock-container">
+                            <div class="instagram-mock-header">
+                                <div class="instagram-user-profile">
+                                    <div class="instagram-avatar" id="mock-avatar">C</div>
+                                    <div class="instagram-username" id="mock-username">cambercoffee</div>
+                                </div>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                            </div>
+
+                            <!-- Canvas Slide area -->
+                            <div class="instagram-slide-canvas" id="preview-canvas">
+                                <div class="slide-decorations" id="slide-decorations-grid"></div>
+                                <div class="slide-layout-content" id="slide-content-area">
+                                    <!-- Rendered dynamically -->
+                                </div>
+                            </div>
+
+                            <!-- Mock Actions & Dots -->
+                            <div class="instagram-mock-footer">
+                                <div class="instagram-icons-row">
+                                    <div class="instagram-left-icons">
+                                        <span class="instagram-icon"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>
+                                        <span class="instagram-icon"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
+                                        <span class="instagram-icon"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></span>
+                                    </div>
+                                    <div class="instagram-dots-nav" id="mock-dots-nav">
+                                        <!-- Dots -->
+                                    </div>
+                                    <span class="instagram-icon"><svg viewBox="0 0 24 24"><polygon points="19 21 12 16 5 21 5 3 19 3 19 21"/></svg></span>
+                                </div>
+                                <div class="instagram-caption-preview">
+                                    <span style="font-weight:700;" id="caption-username">cambercoffee</span> <span id="caption-text-preview">Caption here...</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Slide Nav -->
+                        <div class="preview-navigator">
+                            <button class="nav-arrow" id="prev-slide-btn">&larr;</button>
+                            <span id="preview-index-label" style="align-self: center; font-size: 11px; font-weight: 600;">1 / 4</span>
+                            <button class="nav-arrow" id="next-slide-btn">&rarr;</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Modal Footer Actions -->
+            <div class="modal-footer">
+                <button class="btn-secondary" id="download-slides-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                    Download
+                </button>
+                <div style="display: flex; gap: var(--space-sm);">
+                    <button class="btn-secondary" id="modal-close-footer-btn">Close</button>
+                    <button class="btn-primary" id="modal-schedule-btn">Schedule Post</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast-notif">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4L12 14.01l-3-3"/></svg>
+        <span id="toast-message" style="font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;">Post scheduled!</span>
+    </div>
+
+    <script>
+        // APP CONFIGURATION & STATE
+        let brandData = {
+            url: 'cambercoffee.co',
+            name: 'Camber Coffee Roasters',
+            subLabel: 'Small-batch, single-origin, roasted to order',
+            fonts: {
+                heading: 'DM Serif Display',
+                body: 'Jost'
+            },
+            colors: [
+                { name: 'Espresso', hex: '#2B2521' },
+                { name: 'Cream', hex: '#F2ECE4' },
+                { name: 'Terra', hex: '#A35C37' },
+                { name: 'Clay', hex: '#C6A786' }
+            ],
+            vibe: ['Warm', 'Crafted', 'Editorial'],
+            photos: [
+                'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=400&q=80',
+                'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400&q=80',
+                'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=400&q=80',
+                'https://images.unsplash.com/photo-1498804103079-a6351b050096?w=400&q=80'
+            ]
+        };
+
+        let postIdeas = [];
+        let activePostIndex = -1;
+        let activeSlideIndex = 0;
+        let requestedIdeasCount = 3;
+
+        // PRESET BRANDS FOR SCAN
+        const presetBrands = {
+            'cambercoffee.co': {
+                name: 'Camber Coffee Roasters',
+                subLabel: 'Small-batch, single-origin, roasted to order',
+                fonts: { heading: 'DM Serif Display', body: 'Jost' },
+                colors: [
+                    { name: 'Espresso', hex: '#2B2521' },
+                    { name: 'Cream', hex: '#F2ECE4' },
+                    { name: 'Terra', hex: '#A35C37' },
+                    { name: 'Clay', hex: '#C6A786' }
+                ],
+                vibe: ['Warm', 'Crafted', 'Editorial'],
+                photos: [
+                    'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=400&q=80',
+                    'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400&q=80',
+                    'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=400&q=80',
+                    'https://images.unsplash.com/photo-1498804103079-a6351b050096?w=400&q=80'
+                ]
+            },
+            'miraskincare.com': {
+                name: 'Mira Skincare',
+                subLabel: 'Pure botanical ingredients, scientifically proven results',
+                fonts: { heading: 'Playfair Display', body: 'Inter' },
+                colors: [
+                    { name: 'Soft Pink', hex: '#F4E3E3' },
+                    { name: 'Moss Green', hex: '#606C38' },
+                    { name: 'Charcoal', hex: '#2B2D42' },
+                    { name: 'Gold', hex: '#D4A373' }
+                ],
+                vibe: ['Natural', 'Elegant', 'Modern'],
+                photos: [
+                    './assets/product_1.png',
+                    './assets/product_2.png',
+                    './assets/product_3.png',
+                    './assets/product_4.png'
+                ]
+            },
+            'nike.com': {
+                name: 'Nike',
+                subLabel: 'Bring inspiration and innovation to every athlete',
+                fonts: { heading: 'Inter', body: 'Inter' },
+                colors: [
+                    { name: 'Pitch Black', hex: '#0D0D0D' },
+                    { name: 'Pure White', hex: '#FFFFFF' },
+                    { name: 'Neon Orange', hex: '#FF5A00' },
+                    { name: 'Cool Grey', hex: '#F5F5F5' }
+                ],
+                vibe: ['Bold', 'Athletic', 'Modern'],
+                photos: [
+                    'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&q=80',
+                    'https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=400&q=80',
+                    'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=400&q=80',
+                    'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=400&q=80'
+                ]
+            },
+            'apple.com': {
+                name: 'Apple',
+                subLabel: 'Think different. Innovation in product design',
+                fonts: { heading: 'Inter', body: 'Inter' },
+                colors: [
+                    { name: 'Dark Slate', hex: '#1D1D1F' },
+                    { name: 'Silver Metall', hex: '#F5F5F7' },
+                    { name: 'Clean White', hex: '#FFFFFF' },
+                    { name: 'Electric Blue', hex: '#0071E3' }
+                ],
+                vibe: ['Minimal', 'Precision', 'Modern'],
+                photos: [
+                    'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&q=80',
+                    'https://images.unsplash.com/photo-1580870013141-3b13c51004b5?w=400&q=80',
+                    'https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?w=400&q=80',
+                    'https://images.unsplash.com/photo-1496181130204-7552cc14ACFC?w=400&q=80'
+                ]
+            }
+        };
+
+        // DOM ELEMENTS
+        const modeToggle = document.getElementById('mode-toggle');
+        const toggleIconSymbol = document.getElementById('toggle-icon-symbol');
+        const toggleTextLabel = document.getElementById('toggle-text-label');
+
+        const scanBtn = document.getElementById('scan-btn');
+        const brandUrlInput = document.getElementById('brand-url');
+        const scannerConsole = document.getElementById('scanner-console');
+        const scannerProgress = document.getElementById('scanner-progress');
+        const scannerProgressContainer = document.getElementById('scanner-progress-container');
+
+        const brandLogoPreview = document.getElementById('brand-logo-preview');
+        const brandNamePreview = document.getElementById('brand-name-preview');
+        const brandSubPreview = document.getElementById('brand-sub-preview');
+        const vibeTagsContainer = document.getElementById('vibe-tags-container');
+        const paletteContainer = document.getElementById('palette-container');
+        const colorPickerInput = document.getElementById('color-picker-input');
+
+        const fontDisplaySelect = document.getElementById('font-display-select');
+        const fontDisplayPreview = document.getElementById('font-display-preview');
+        const fontBodySelect = document.getElementById('font-body-select');
+        const fontBodyPreview = document.getElementById('font-body-preview');
+
+        const productPhotosContainer = document.getElementById('product-photos-container');
+        const uploadPhotoLink = document.getElementById('upload-photo-link');
+        const uploadPhotoInput = document.getElementById('upload-photo-input');
+
+        const topicInput = document.getElementById('topic-input');
+        const stepperMinus = document.getElementById('stepper-minus');
+        const stepperPlus = document.getElementById('stepper-plus');
+        const stepperValue = document.getElementById('stepper-value');
+        const generateIdeasBtn = document.getElementById('generate-ideas-btn');
+        const generatorProgress = document.getElementById('generator-progress');
+        const generatorProgressContainer = document.getElementById('generator-progress-container');
+        const ideasCountBadge = document.getElementById('ideas-count-badge');
+        const ideasListContainer = document.getElementById('ideas-list-container');
+
+        // Modal
+        const editorModal = document.getElementById('editor-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const modalCloseFooterBtn = document.getElementById('modal-close-footer-btn');
+        const modalTabs = document.querySelectorAll('.modal-tab');
+        const tabContents = document.querySelectorAll('.modal-tab-content');
+        const modalSlideNavigator = document.getElementById('modal-slide-navigator');
+        const slideTemplateSelect = document.getElementById('slide-template-select');
+        const slideBgColorsPicker = document.getElementById('slide-bg-colors-picker');
+        const slideImagePicker = document.getElementById('slide-image-picker');
+        const slideTitleInput = document.getElementById('slide-title-input');
+        const slideBodyInput = document.getElementById('slide-body-input');
+        const slideBulletsInput = document.getElementById('slide-bullets-input');
+        const modalCaptionTextarea = document.getElementById('modal-caption-textarea');
+        const scheduleDateInput = document.getElementById('schedule-date');
+        const scheduleTimeInput = document.getElementById('schedule-time');
+        const confirmScheduleBtn = document.getElementById('confirm-schedule-btn');
+        const modalScheduleBtn = document.getElementById('modal-schedule-btn');
+        const downloadSlidesBtn = document.getElementById('download-slides-btn');
+
+        // Instagram Preview
+        const previewCanvas = document.getElementById('preview-canvas');
+        const slideContentArea = document.getElementById('slide-content-area');
+        const mockAvatar = document.getElementById('mock-avatar');
+        const mockUsername = document.getElementById('mock-username');
+        const captionUsername = document.getElementById('caption-username');
+        const captionTextPreview = document.getElementById('caption-text-preview');
+        const mockDotsNav = document.getElementById('mock-dots-nav');
+        const previewIndexLabel = document.getElementById('preview-index-label');
+        const prevSlideBtn = document.getElementById('prev-slide-btn');
+        const nextSlideBtn = document.getElementById('next-slide-btn');
+
+        const toastNotif = document.getElementById('toast-notif');
+        const toastMessage = document.getElementById('toast-message');
+
+        // 1. THEME SWITCHER
+        modeToggle.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            const isDark = document.documentElement.classList.contains('dark');
+            localStorage.setItem('mode', isDark ? 'dark' : 'light');
+            updateThemeUI(isDark);
+        });
+
+        function updateThemeUI(isDark) {
+            if (isDark) {
+                toggleIconSymbol.textContent = '☀';
+                toggleTextLabel.textContent = 'Light';
+            } else {
+                toggleIconSymbol.textContent = '☾';
+                toggleTextLabel.textContent = 'Dark';
+            }
+        }
+
+        const cachedMode = localStorage.getItem('mode');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (cachedMode === 'dark' || (!cachedMode && prefersDark)) {
+            document.documentElement.classList.add('dark');
+            updateThemeUI(true);
+        } else {
+            updateThemeUI(false);
+        }
+
+        // 2. TOASTS
+        function showToast(msg) {
+            toastMessage.textContent = msg;
+            toastNotif.style.display = 'flex';
+            setTimeout(() => {
+                toastNotif.style.display = 'none';
+            }, 3000);
+        }
+
+        // 3. STEPPER
+        stepperMinus.addEventListener('click', () => {
+            if (requestedIdeasCount > 1) {
+                requestedIdeasCount--;
+                stepperValue.textContent = requestedIdeasCount;
+            }
+        });
+
+        stepperPlus.addEventListener('click', () => {
+            if (requestedIdeasCount < 10) {
+                requestedIdeasCount++;
+                stepperValue.textContent = requestedIdeasCount;
+            }
+        });
+
+        // 4. DYNAMIC BRAND FONT UPDATER
+        function updateCSSFonts() {
+            document.documentElement.style.setProperty('--header-font', `'${brandData.fonts.heading}', serif`);
+            document.documentElement.style.setProperty('--body-font', `'${brandData.fonts.body}', sans-serif`);
+        }
+
+        // 5. RENDER BRAND INFORMATION
+        function renderBrandIdentity() {
+            brandUrlInput.value = brandData.url;
+            brandLogoPreview.textContent = brandData.name.charAt(0);
+            brandNamePreview.textContent = brandData.name;
+            brandSubPreview.textContent = brandData.subLabel;
+
+            // Update fonts previews
+            fontDisplaySelect.value = brandData.fonts.heading;
+            fontDisplayPreview.style.fontFamily = `'${brandData.fonts.heading}', serif`;
+            fontDisplayPreview.textContent = brandData.fonts.heading === 'Inter' ? 'Brand Display' : 'Single Origin';
+
+            fontBodySelect.value = brandData.fonts.body;
+            fontBodyPreview.style.fontFamily = `'${brandData.fonts.body}', sans-serif`;
+            fontBodyPreview.textContent = brandData.fonts.body === 'Jost' ? 'Crafted in small batches, roasted to order.' : 'Simple body elements and layout copy.';
+
+            updateCSSFonts();
+
+            // Render vibe tags
+            vibeTagsContainer.innerHTML = '';
+            const allVibes = ['Warm', 'Crafted', 'Editorial', 'Natural', 'Elegant', 'Modern', 'Minimal', 'Bold', 'Organic'];
+            allVibes.forEach(vibe => {
+                const isActive = brandData.vibe.includes(vibe);
+                const tag = document.createElement('span');
+                tag.className = `tag ${isActive ? 'active' : ''}`;
+                tag.textContent = vibe;
+                tag.addEventListener('click', () => {
+                    if (isActive) {
+                        brandData.vibe = brandData.vibe.filter(v => v !== vibe);
+                    } else {
+                        brandData.vibe.push(vibe);
+                    }
+                    renderBrandIdentity();
+                });
+                vibeTagsContainer.appendChild(tag);
+            });
+
+            // Render color swatches
+            paletteContainer.innerHTML = '';
+            brandData.colors.forEach((color, idx) => {
+                const swatch = document.createElement('div');
+                swatch.className = 'palette-swatch-card';
+                swatch.innerHTML = `
+                    <div class="palette-swatch-color" style="background-color: ${color.hex};"></div>
+                    <div class="palette-swatch-info">
+                        <span class="palette-swatch-name">${color.name}</span>
+                        <span class="palette-swatch-hex">${color.hex}</span>
+                    </div>
+                `;
+                swatch.addEventListener('click', () => {
+                    colorPickerInput.value = color.hex;
+                    colorPickerInput.onchange = (e) => {
+                        brandData.colors[idx].hex = e.target.value;
+                        renderBrandIdentity();
+                        if (activePostIndex !== -1) {
+                            renderSlideEditorColors();
+                            renderSlideContent();
+                        }
+                    };
+                    colorPickerInput.click();
+                });
+                paletteContainer.appendChild(swatch);
+            });
+
+            // Render product photos grid
+            productPhotosContainer.innerHTML = '';
+            brandData.photos.forEach((photo, idx) => {
+                const item = document.createElement('div');
+                item.className = 'product-photo-item';
+                item.style.backgroundImage = `url("${photo}")`;
+
+                const del = document.createElement('button');
+                del.className = 'delete-btn';
+                del.innerHTML = '&times;';
+                del.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    brandData.photos.splice(idx, 1);
+                    renderBrandIdentity();
+                });
+
+                item.appendChild(del);
+                productPhotosContainer.appendChild(item);
+            });
+
+            // Sync instagram handle
+            const cleanHandle = brandData.name.toLowerCase().replace(/\s+/g, '');
+            mockUsername.textContent = cleanHandle;
+            captionUsername.textContent = cleanHandle;
+            mockAvatar.textContent = brandData.name.charAt(0);
+        }
+
+        // Font Selectors Change
+        fontDisplaySelect.addEventListener('change', (e) => {
+            brandData.fonts.heading = e.target.value;
+            renderBrandIdentity();
+            if (activePostIndex !== -1) renderSlideContent();
+        });
+
+        fontBodySelect.addEventListener('change', (e) => {
+            brandData.fonts.body = e.target.value;
+            renderBrandIdentity();
+            if (activePostIndex !== -1) renderSlideContent();
+        });
+
+        // Photo Upload Link
+        uploadPhotoLink.addEventListener('click', () => uploadPhotoInput.click());
+        uploadPhotoInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (evt) => {
+                    brandData.photos.push(evt.target.result);
+                    renderBrandIdentity();
+                    showToast('Photo uploaded successfully');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 6. BRAND SITE SCANNER
+        scanBtn.addEventListener('click', async () => {
+            const urlVal = brandUrlInput.value.trim().toLowerCase();
+            if (!urlVal) return;
+
+            scannerConsole.style.display = 'block';
+            scannerProgressContainer.style.display = 'block';
+            scannerConsole.textContent = '';
+            scannerProgress.style.width = '0%';
+
+            const logs = [
+                `Looking up domain resolver for: ${urlVal}`,
+                `Connecting to server block... (200 OK)`,
+                `Downloading theme CSS and asset maps...`,
+                `Analyzing visual language, fonts, color models via Gemini...`,
+                `Injecting extracted palette assets into workspace...`,
+                `Successfully imported brand resources!`
+            ];
+
+            let progress = 0;
+            let logIdx = 0;
+
+            const logInterval = setInterval(() => {
+                if (progress < 85) {
+                    progress += 12;
+                    scannerProgress.style.width = `${progress}%`;
+                }
+                if (logIdx < logs.length - 1) {
+                    scannerConsole.textContent += logs[logIdx] + '\n';
+                    scannerConsole.scrollTop = scannerConsole.scrollHeight;
+                    logIdx++;
+                }
+            }, 180);
+
+            try {
+                const response = await fetch('/api/scan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: urlVal })
+                });
+                const result = await response.json();
+                clearInterval(logInterval);
+
+                if (result.success) {
+                    scannerProgress.style.width = '100%';
+                    scannerConsole.textContent += logs[logs.length - 1] + '\n';
+                    scannerConsole.scrollTop = scannerConsole.scrollHeight;
+
+                    const brand = result.brand;
+                    brandData.url = urlVal;
+                    brandData.name = brand.name;
+                    brandData.subLabel = brand.subLabel;
+                    brandData.fonts = brand.fonts;
+                    brandData.colors = brand.colors;
+                    brandData.vibe = brand.vibe;
+                    
+                    if (result.simulated && !urlVal.includes('camber') && !urlVal.includes('mira') && !urlVal.includes('skincare')) {
+                        brandData.photos = [
+                            createMockProductSvg(brand.colors[0].hex, 'Asset Alpha'),
+                            createMockProductSvg(brand.colors[1 % brand.colors.length].hex, 'Asset Beta'),
+                            createMockProductSvg(brand.colors[2 % brand.colors.length].hex, 'Asset Gamma'),
+                            createMockProductSvg(brand.colors[3 % brand.colors.length].hex, 'Asset Delta')
+                        ];
+                    }
+
+                    setTimeout(() => {
+                        scannerConsole.style.display = 'none';
+                        scannerProgressContainer.style.display = 'none';
+                        renderBrandIdentity();
+                        if (result.simulated) {
+                            showToast(`Loaded preset (Simulation Mode. Configure Gemini key in .env)`);
+                        } else {
+                            showToast(`Brand identity analyzed via Gemini!`);
+                        }
+                    }, 400);
+                } else {
+                    showToast('Scan failed: ' + result.error);
+                }
+            } catch (err) {
+                clearInterval(logInterval);
+                scannerConsole.style.display = 'none';
+                scannerProgressContainer.style.display = 'none';
+                showToast('Error connecting to backend API');
+                console.error(err);
+            }
+        });
+
+        function createMockProductSvg(colorHex, labelText) {
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+                    <rect width="300" height="300" fill="#FAF9F6"/>
+                    <rect x="20" y="20" width="260" height="260" fill="none" stroke="#111111" stroke-width="2"/>
+                    <rect x="70" y="70" width="160" height="160" fill="${colorHex}" stroke="#111111" stroke-width="2"/>
+                    <text x="150" y="270" font-family="sans-serif" font-weight="bold" font-size="12" fill="#111111" text-anchor="middle">${labelText.toUpperCase()}</text>
+                </svg>
+            `;
+            return 'data:image/svg+xml;base64,' + btoa(svg.trim());
+        }
+
+        // 7. CAROUSEL IDEAS GENERATOR
+        generateIdeasBtn.addEventListener('click', async () => {
+            const prompt = topicInput.value.trim();
+            if (!prompt) return;
+
+            generatorProgressContainer.style.display = 'block';
+            generatorProgress.style.width = '0%';
+            generateIdeasBtn.disabled = true;
+
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                if (progress < 90) {
+                    progress += 8;
+                    generatorProgress.style.width = `${progress}%`;
+                }
+            }, 100);
+
+            try {
+                const response = await fetch('/api/generate-ideas', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        topic: prompt,
+                        count: requestedIdeasCount,
+                        brand_data: {
+                            name: brandData.name,
+                            vibe: brandData.vibe,
+                            colors: brandData.colors,
+                            photos: brandData.photos
+                        }
+                    })
+                });
+                
+                const result = await response.json();
+                clearInterval(progressInterval);
+
+                if (result.success) {
+                    generatorProgress.style.width = '100%';
+                    setTimeout(() => {
+                        generatorProgressContainer.style.display = 'none';
+                        generateIdeasBtn.disabled = false;
+                        
+                        postIdeas = result.ideas.map((p, idx) => ({
+                            id: Date.now() + idx,
+                            title: p.title,
+                            category: p.category,
+                            subtitle: p.subtitle,
+                            slides: p.slides,
+                            caption: p.caption,
+                            imagesGenerated: false,
+                            status: 'draft',
+                            scheduledTime: ''
+                        }));
+                        ideasCountBadge.textContent = postIdeas.length;
+                        renderPostIdeas();
+                        if (result.simulated) {
+                            showToast(`Ideas generated (Simulation Mode. Configure Gemini key in .env)`);
+                        } else {
+                            showToast(`Generated ${postIdeas.length} ideas via Gemini!`);
+                        }
+                    }, 300);
+                } else {
+                    generatorProgressContainer.style.display = 'none';
+                    generateIdeasBtn.disabled = false;
+                    showToast('Failed to generate ideas: ' + result.error);
+                }
+            } catch (err) {
+                clearInterval(progressInterval);
+                generatorProgressContainer.style.display = 'none';
+                generateIdeasBtn.disabled = false;
+                showToast('Error connecting to backend API');
+                console.error(err);
+            }
+        });
+
+        function generatePostIdeas(promptText, count) {
+            const lowercasePrompt = promptText.toLowerCase();
+            postIdeas = [];
+            ideasCountBadge.textContent = count;
+
+            let isCoffeeTheme = lowercasePrompt.includes('coffee') || lowercasePrompt.includes('yirgacheffe') || lowercasePrompt.includes('espresso');
+            let isSkincareTheme = lowercasePrompt.includes('skincare') || lowercasePrompt.includes('serum') || lowercasePrompt.includes('hydration');
+
+            const coffeeTemplates = [
+                {
+                    title: "Meet Yirgacheffe",
+                    category: "ORIGIN",
+                    subtitle: "An origin story for the new single-origin release.",
+                    slides: [
+                        { template: "intro", bgIdx: 0, title: "Meet Yirgacheffe", body: "Ethiopia - Washed process, grown at 1,900 meters.", imgIdx: 0 },
+                        { template: "bullets", bgIdx: 1, title: "Tasting Profile", body: "", bullets: ["Jasmine flower aromas", "Bright peach & citrus acidity", "Clean black tea finish"], imgIdx: -1 },
+                        { template: "split", bgIdx: 3, title: "Grown in Yirgacheffe", body: "Washed process coffee known around the world for its floral characteristics.", imgIdx: 2 },
+                        { template: "cta", bgIdx: 2, title: "Order Bag Today", body: "Available in limited 250g releases. Link in bio.", imgIdx: 1 }
+                    ],
+                    caption: "New drop alert 🚨 Our Ethiopian Yirgacheffe is here – grown at 1,900m, washed, and impossibly floral. Limited release. Link in bio."
+                },
+                {
+                    title: "From Cherry to Cup",
+                    category: "PROCESS",
+                    subtitle: "A simple explainer of how the coffee is made.",
+                    slides: [
+                        { template: "intro", bgIdx: 2, title: "From Cherry to Cup", body: "The journey of your coffee bean.", imgIdx: 2 },
+                        { template: "split", bgIdx: 0, title: "Step 1: Harvesting", body: "Only red, fully ripe cherries are hand-selected by our farming partners.", imgIdx: 1 },
+                        { template: "split", bgIdx: 1, title: "Step 2: Processing", body: "Cherries are pulped, fermented, and sun-dried on raised beds.", imgIdx: 3 },
+                        { template: "cta", bgIdx: 3, title: "Small Batch Roasted", body: "Roasted locally in Seattle to highlight delicate floral compounds.", imgIdx: 0 }
+                    ],
+                    caption: "Ever wonder how it gets in your cup? 🍒☕️ Hand-picked. Sun-dried. Small-batch roasted. That's the whole story. #fromcherrytocup #craftcoffee #roastery"
+                },
+                {
+                    title: "Pour-Over Brewing Tips",
+                    category: "BREW",
+                    subtitle: "Get coffee shop extraction parameters at home.",
+                    slides: [
+                        { template: "intro", bgIdx: 3, title: "Pour-Over Brewing Guide", body: "Perfect extraction with simple barista math.", imgIdx: 1 },
+                        { template: "bullets", bgIdx: 0, title: "The Recipe Parameters", body: "", bullets: ["1:16 Coffee to Water ratio", "Medium-coarse grind profile", "Water at exactly 200°F"], imgIdx: -1 },
+                        { template: "cta", bgIdx: 1, title: "Ready to Brew?", body: "Shop premium brewing gear at our website. Link in bio.", imgIdx: 3 }
+                    ],
+                    caption: "Great coffee beans deserve an accurate brew. Follow our master roaster's parameters to unlock the absolute potential of your cup. ☕️ #homebarista #pouroverguide"
+                }
+            ];
+
+            const skincareTemplates = [
+                {
+                    title: "Meet the Hydration Serum",
+                    category: "LAUNCH",
+                    subtitle: "The ultimate moisture boost for your skin.",
+                    slides: [
+                        { template: "intro", bgIdx: 0, title: "Meet the Hydration Serum", body: "72-Hour intensive hydration for radiant skin.", imgIdx: 0 },
+                        { template: "bullets", bgIdx: 1, title: "Key Benefits", body: "", bullets: ["Pure botanical hyaluronic acid", "Deep water-binding retention", "Non-sticky, quick-absorbing gel"], imgIdx: -1 },
+                        { template: "cta", bgIdx: 2, title: "Shop the Glow", body: "Available now on our site. Link in bio.", imgIdx: 2 }
+                    ],
+                    caption: "Say hello to plump skin. 💧 Our new Hydration Serum is designed to deliver water molecules deep inside your skin cells, locking in moisture for 72 hours. #glowingskin #skincareroutine"
+                }
+            ];
+
+            const genericTemplates = [
+                {
+                    title: "Introducing Our Concept",
+                    category: "INFO",
+                    subtitle: "Why this product fits your daily lifestyle.",
+                    slides: [
+                        { template: "intro", bgIdx: 0, title: `Introducing ${promptText}`, body: "Designed for premium performance and simplicity.", imgIdx: 0 },
+                        { template: "bullets", bgIdx: 1, title: "Key Attributes", body: "", bullets: ["Built with high-end craftsmanship", "Zero compromise on quality", "Simple integration into your routine"], imgIdx: -1 },
+                        { template: "cta", bgIdx: 2, title: "Swipe Up to Shop", body: "Explore the new release on our web page.", imgIdx: 1 }
+                    ],
+                    caption: `We are excited to share details about ${promptText}! 🚀 Discover the story behind our latest design and how you can shop it today. Link in bio.`
+                }
+            ];
+
+            const sourceTemplates = isCoffeeTheme ? coffeeTemplates : (isSkincareTheme ? skincareTemplates : genericTemplates);
+
+            for (let i = 0; i < count; i++) {
+                const src = sourceTemplates[i % sourceTemplates.length];
+                postIdeas.push({
+                    id: Date.now() + i,
+                    title: src.title,
+                    category: src.category,
+                    subtitle: src.subtitle,
+                    slides: JSON.parse(JSON.stringify(src.slides)),
+                    caption: src.caption,
+                    imagesGenerated: true, // Auto render to look complete immediately
+                    status: 'draft',
+                    scheduledTime: ''
+                });
+            }
+        }
+
+        function renderPostIdeas() {
+            ideasListContainer.innerHTML = '';
+            
+            if (postIdeas.length === 0) {
+                ideasListContainer.innerHTML = `
+                    <div class="card" style="text-align:center; padding: 40px;">
+                        <p style="color:var(--ink-muted); margin:0;">No post ideas found. Type your topic above and hit Generate ideas!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            postIdeas.forEach((post, index) => {
+                const card = document.createElement('article');
+                card.className = 'post-idea-horizontal-card';
+                card.id = `post-card-${post.id}`;
+
+                // Render fanned deck of up to 3 cards
+                const maxDeckCards = Math.min(post.slides.length, 3);
+                let deckHtml = '';
+                for (let sIdx = 0; sIdx < maxDeckCards; sIdx++) {
+                    const slide = post.slides[sIdx];
+                    const slideBgColor = brandData.colors[slide.bgIdx % brandData.colors.length].hex;
+                    const slideImgUrl = slide.imgIdx !== -1 ? brandData.photos[slide.imgIdx] : '';
+                    const isDark = isColorDark(slideBgColor);
+                    const textColor = isDark ? '#FFFFFF' : '#111111';
+
+                    // Build miniature layout indicators
+                    let bodyContentHtml = '';
+                    if (slide.template === 'bullets') {
+                        bodyContentHtml = `
+                            <div style="font-size: 4.5px; margin-top:2px; line-height:1.2; text-align:left; opacity:0.9;">
+                                ${(slide.bullets || []).slice(0, 2).map(b => `• ${b.substring(0, 14)}`).join('<br>')}
+                            </div>
+                        `;
+                    } else if (slide.template === 'quote') {
+                        bodyContentHtml = `
+                            <div style="font-size: 4px; font-style:italic; margin-top:3px; line-height:1.2; opacity:0.9;">
+                                "${(slide.body || '').substring(0, 20)}..."
+                            </div>
+                        `;
+                    } else {
+                        bodyContentHtml = `
+                            <div style="font-size: 4.5px; line-height:1.2; opacity:0.85; margin-top:2px;">
+                                ${(slide.body || '').substring(0, 25)}
+                            </div>
+                        `;
+                    }
+
+                    deckHtml += `
+                        <div class="mini-slide-deck-card" style="background-color: ${slideBgColor}; color: ${textColor}; font-family: var(--header-font); background-image: ${slideImgUrl ? `linear-gradient(rgba(0,0,0,0.15), rgba(0,0,0,0.15)), url('${slideImgUrl}')` : 'none'}; background-size: cover; background-position: center;">
+                            <span style="font-size: 4.5px; font-weight:700; text-transform:uppercase; border-bottom:1px solid ${textColor}; align-self:flex-start; line-height:1.2; padding-bottom:1px; width:100%; display:block;">${post.category}</span>
+                            <div style="flex-grow:1; display:flex; flex-direction:column; justify-content:center; margin: 4px 0;">
+                                <div style="font-size: 7.5px; font-weight:700; line-height:1.2;">${slide.title}</div>
+                                ${bodyContentHtml}
+                            </div>
+                            <span style="font-size: 3.5px; border-top:1px solid ${textColor}; padding-top:2px; font-weight:600; display:flex; justify-content:space-between; width:100%;">
+                                <span>${brandData.name.substring(0, 8)}</span>
+                                <span>SWIPE</span>
+                            </span>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <!-- Left Slide Preview (Fanned Deck) -->
+                    <div class="post-card-preview-col">
+                        <div class="post-card-preview-deck-container">
+                            ${deckHtml}
+                        </div>
+                        <div class="post-card-preview-indicator">
+                            <div class="post-card-preview-indicator-dots">
+                                ${post.slides.map((_, sIdx) => `
+                                    <span class="post-card-preview-dot ${sIdx === 0 ? 'active' : ''}"></span>
+                                `).join('')}
+                            </div>
+                            <span>${post.slides.length} slides</span>
+                        </div>
+                    </div>
+
+                    <!-- Middle Content Inputs -->
+                    <div class="post-card-content-col">
+                        <div class="post-card-badge-row">
+                            <span class="post-card-badge-category" style="color: ${post.status === 'scheduled' ? 'var(--orange)' : 'var(--ink)'}; border-color: ${post.status === 'scheduled' ? 'var(--orange)' : 'var(--ink)'};">
+                                ${post.category}
+                            </span>
+                            <span style="font-size:10px; font-weight:700; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.05em;">
+                                ${post.status === 'scheduled' ? 'Scheduled' : 'Draft'}
+                            </span>
+                        </div>
+                        <h3 class="post-card-title-text">${post.title}</h3>
+                        <span class="post-card-desc-text">${post.subtitle}</span>
+                        <textarea class="post-card-caption-textarea" id="caption-${post.id}">${post.caption}</textarea>
+                    </div>
+
+                    <!-- Right Action Buttons -->
+                    <div class="post-card-actions-col">
+                        <button class="btn-primary w-full open-carousel-btn" style="text-transform:uppercase; margin-bottom: 8px;" data-index="${index}">
+                            Open carousel
+                        </button>
+                        <button class="btn-primary w-full make-images-btn" style="text-transform:uppercase; background-color: var(--ink); color: var(--paper); border-color: var(--ink); margin-bottom: 8px;" data-index="${index}">
+                            ${post.imagesGenerated ? '⚡ Images Ready' : '🎨 Make Images'}
+                        </button>
+                        <button class="btn-secondary w-full regenerate-btn" style="text-transform:uppercase;">
+                            ↻ Regenerate
+                        </button>
+                        ${post.status === 'scheduled' ? `
+                            <div class="post-card-scheduled-time">
+                                <span>📅 ${post.scheduledTime}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+
+                // Textarea capture change
+                const txtarea = card.querySelector(`.post-card-caption-textarea`);
+                txtarea.addEventListener('input', (e) => {
+                    post.caption = e.target.value;
+                });
+
+                // Open Carousel Editor triggers
+                const openBtn = card.querySelector('.open-carousel-btn');
+                openBtn.addEventListener('click', () => openCarouselEditor(index));
+                
+                // Clicking Card preview opens editor
+                card.querySelector('.post-card-preview-deck-container').addEventListener('click', () => openCarouselEditor(index));
+
+                // Make Images Click Handler
+                const makeImgBtn = card.querySelector('.make-images-btn');
+                makeImgBtn.addEventListener('click', async () => {
+                    makeImgBtn.disabled = true;
+                    makeImgBtn.textContent = 'Generating...';
+                    try {
+                        for (let sIdx = 0; sIdx < post.slides.length; sIdx++) {
+                            const slide = post.slides[sIdx];
+                            if (slide.imgIdx !== -1) {
+                                const response = await fetch('/api/generate-image', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({
+                                        slide: slide,
+                                        post_title: post.title,
+                                        brand_data: {
+                                            name: brandData.name,
+                                            colors: brandData.colors,
+                                            fonts: brandData.fonts
+                                        }
+                                    })
+                                });
+                                const result = await response.json();
+                                if (result.success) {
+                                    slide.generatedImgUrl = result.imgUrl;
+                                }
+                            }
+                        }
+                        post.imagesGenerated = true;
+                        renderPostIdeas();
+                        showToast('Slide images generated via GPT Image 2!');
+                    } catch (err) {
+                        console.error(err);
+                        showToast('Error generating slide images.');
+                    } finally {
+                        makeImgBtn.disabled = false;
+                    }
+                });
+
+                // Regenerate Click Handler
+                const regenBtn = card.querySelector('.regenerate-btn');
+                regenBtn.addEventListener('click', async () => {
+                    regenBtn.disabled = true;
+                    regenBtn.textContent = 'Re-drafting...';
+                    try {
+                        const response = await fetch('/api/generate-ideas', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                topic: `Regenerate post copy and structure for topic: ${post.title}`,
+                                count: 1,
+                                brand_data: {
+                                    name: brandData.name,
+                                    vibe: brandData.vibe,
+                                    colors: brandData.colors,
+                                    photos: brandData.photos
+                                }
+                            })
+                        });
+                        const result = await response.json();
+                        if (result.success && result.ideas.length > 0) {
+                            const newPost = result.ideas[0];
+                            post.title = newPost.title;
+                            post.category = newPost.category;
+                            post.subtitle = newPost.subtitle;
+                            post.slides = newPost.slides;
+                            post.caption = newPost.caption;
+                            post.imagesGenerated = false;
+                            renderPostIdeas();
+                            showToast('Regenerated post copy via Gemini!');
+                        } else {
+                            showToast('Failed to regenerate: ' + result.error);
+                        }
+                    } catch (err) {
+                        console.error(err);
+                        showToast('Error regenerating post.');
+                    } finally {
+                        regenBtn.disabled = false;
+                        regenBtn.textContent = '↻ Regenerate';
+                    }
+                });
+
+                ideasListContainer.appendChild(card);
+            });
+        }
+
+        // 8. MODAL WINDOW PREPARATION
+        function openCarouselEditor(idx) {
+            activePostIndex = idx;
+            activeSlideIndex = 0;
+            const post = postIdeas[activePostIndex];
+
+            modalCaptionTextarea.value = post.caption;
+            scheduleDateInput.value = getTomorrowStr();
+            scheduleTimeInput.value = '09:00';
+
+            editorModal.style.display = 'flex';
+            switchTab('tab-editor');
+
+            renderSlideNavigator();
+            renderSlideEditorColors();
+            renderSlideEditorImages();
+            renderSlideContent();
+        }
+
+        function switchTab(tabId) {
+            modalTabs.forEach(t => {
+                if (t.getAttribute('data-target') === tabId) t.classList.add('active');
+                else t.classList.remove('active');
+            });
+            tabContents.forEach(c => {
+                if (c.id === tabId) c.classList.add('active');
+                else c.classList.remove('active');
+            });
+        }
+
+        modalTabs.forEach(t => {
+            t.addEventListener('click', () => switchTab(t.getAttribute('data-target')));
+        });
+
+        function closeModal() {
+            editorModal.style.display = 'none';
+            if (activePostIndex !== -1) {
+                postIdeas[activePostIndex].caption = modalCaptionTextarea.value;
+                renderPostIdeas();
+            }
+            activePostIndex = -1;
+        }
+
+        closeModalBtn.addEventListener('click', closeModal);
+        modalCloseFooterBtn.addEventListener('click', closeModal);
+        editorModal.addEventListener('click', (e) => {
+            if (e.target === editorModal) closeModal();
+        });
+
+        // 9. MODAL DYNAMIC RENDERING
+        function renderSlideNavigator() {
+            modalSlideNavigator.innerHTML = '';
+            const post = postIdeas[activePostIndex];
+
+            post.slides.forEach((_, idx) => {
+                const tab = document.createElement('button');
+                tab.className = `slide-nav-tab ${idx === activeSlideIndex ? 'active' : ''}`;
+                tab.textContent = idx + 1;
+                tab.addEventListener('click', () => {
+                    activeSlideIndex = idx;
+                    renderSlideNavigator();
+                    renderSlideContent();
+                });
+                modalSlideNavigator.appendChild(tab);
+            });
+
+            // Add slide button
+            const add = document.createElement('button');
+            add.className = 'add-slide-nav-btn';
+            add.textContent = '+';
+            add.addEventListener('click', () => {
+                if (post.slides.length >= 8) {
+                    showToast('Max 8 slides allowed');
+                    return;
+                }
+                post.slides.push({
+                    template: 'split',
+                    bgIdx: post.slides.length % brandData.colors.length,
+                    title: 'New Headline',
+                    body: 'Content description goes here...',
+                    imgIdx: 0
+                });
+                activeSlideIndex = post.slides.length - 1;
+                renderSlideNavigator();
+                renderSlideContent();
+                showToast('Slide added');
+            });
+            modalSlideNavigator.appendChild(add);
+        }
+
+        function renderSlideEditorColors() {
+            slideBgColorsPicker.innerHTML = '';
+            const activeSlide = postIdeas[activePostIndex].slides[activeSlideIndex];
+
+            brandData.colors.forEach((color, idx) => {
+                const dot = document.createElement('div');
+                dot.className = 'preset-color-dot';
+                dot.style.backgroundColor = color.hex;
+                if (idx === activeSlide.bgIdx) {
+                    dot.style.borderColor = 'var(--orange)';
+                    dot.style.borderWidth = '3px';
+                }
+                dot.addEventListener('click', () => {
+                    activeSlide.bgIdx = idx;
+                    activeSlide.generatedImgUrl = null;
+                    renderSlideEditorColors();
+                    renderSlideContent();
+                    renderPostIdeas();
+                });
+                slideBgColorsPicker.appendChild(dot);
+            });
+        }
+
+        function renderSlideEditorImages() {
+            slideImagePicker.innerHTML = '';
+            const activeSlide = postIdeas[activePostIndex].slides[activeSlideIndex];
+
+            // None Option
+            const none = document.createElement('div');
+            none.className = 'preset-color-dot';
+            none.style.backgroundColor = '#e5e5e5';
+            none.style.display = 'flex';
+            none.style.alignItems = 'center';
+            none.style.justifyContent = 'center';
+            none.style.fontSize = '8px';
+            none.style.fontWeight = 'bold';
+            none.textContent = 'NONE';
+            if (activeSlide.imgIdx === -1) {
+                none.style.borderColor = 'var(--orange)';
+                none.style.borderWidth = '3px';
+            }
+            none.addEventListener('click', () => {
+                activeSlide.imgIdx = -1;
+                activeSlide.generatedImgUrl = null;
+                renderSlideEditorImages();
+                renderSlideContent();
+                renderPostIdeas();
+            });
+            slideImagePicker.appendChild(none);
+
+            // Brand Images
+            brandData.photos.forEach((photo, idx) => {
+                const imgDot = document.createElement('div');
+                imgDot.className = 'preset-color-dot';
+                imgDot.style.backgroundImage = `url("${photo}")`;
+                imgDot.style.backgroundSize = 'cover';
+                imgDot.style.borderRadius = '0'; // Flat
+                if (idx === activeSlide.imgIdx) {
+                    imgDot.style.borderColor = 'var(--orange)';
+                    imgDot.style.borderWidth = '3px';
+                }
+                imgDot.addEventListener('click', () => {
+                    activeSlide.imgIdx = idx;
+                    activeSlide.generatedImgUrl = null;
+                    renderSlideEditorImages();
+                    renderSlideContent();
+                    renderPostIdeas();
+                });
+                slideImagePicker.appendChild(imgDot);
+            });
+        }
+
+        function renderSlideContent() {
+            const post = postIdeas[activePostIndex];
+            const activeSlide = post.slides[activeSlideIndex];
+            const headingFont = brandData.fonts.heading;
+            const bodyFont = brandData.fonts.body;
+
+            const bgColor = brandData.colors[activeSlide.bgIdx % brandData.colors.length].hex;
+            previewCanvas.style.backgroundColor = bgColor;
+
+            const isDark = isColorDark(bgColor);
+            const textColor = isDark ? '#FFFFFF' : '#111111';
+            const subTextColor = isDark ? 'rgba(255,255,255,0.75)' : '#555555';
+            const strokeColor = isDark ? '#FFFFFF' : '#111111';
+
+            previewCanvas.style.color = textColor;
+
+            // Slide SVG pattern background
+            const decorGrid = document.getElementById('slide-decorations-grid');
+            decorGrid.style.backgroundImage = `radial-gradient(circle, ${textColor} 1px, transparent 1px)`;
+            decorGrid.style.backgroundSize = '24px 24px';
+            decorGrid.style.opacity = '0.07';
+
+            // Sync Form Control values
+            slideTemplateSelect.value = activeSlide.template;
+            slideTitleInput.value = activeSlide.title || '';
+            slideBodyInput.value = activeSlide.body || '';
+            slideBulletsInput.value = (activeSlide.bullets || []).join('\n');
+
+            // Hide/Show controls
+            if (activeSlide.template === 'bullets') {
+                document.getElementById('editor-field-bullets').classList.remove('hidden');
+                document.getElementById('editor-field-body').classList.add('hidden');
+                document.getElementById('editor-field-image').classList.add('hidden');
+            } else if (activeSlide.template === 'quote') {
+                document.getElementById('editor-field-bullets').classList.add('hidden');
+                document.getElementById('editor-field-body').classList.remove('hidden');
+                document.getElementById('editor-field-image').classList.add('hidden');
+            } else {
+                document.getElementById('editor-field-bullets').classList.add('hidden');
+                document.getElementById('editor-field-body').classList.remove('hidden');
+                document.getElementById('editor-field-image').classList.remove('hidden');
+            }
+
+            // Slide Layout render inside preview box
+            let html = '';
+            const imgUrl = activeSlide.generatedImgUrl || (activeSlide.imgIdx !== -1 ? brandData.photos[activeSlide.imgIdx] : '');
+
+            if (activeSlide.template === 'intro') {
+                html = `
+                    <span class="slide-header-badge" style="font-family: ${bodyFont}; border-bottom-color: ${strokeColor};">${post.category}</span>
+                    <h2 class="slide-main-title" style="font-family: ${headingFont}; color: ${textColor};">${activeSlide.title}</h2>
+                    ${imgUrl ? `<div class="slide-product-image" style="background-image: url('${imgUrl}'); border-color: ${strokeColor}; box-shadow: 4px 4px 0px ${strokeColor};"></div>` : ''}
+                    <p class="slide-body-text" style="font-family: ${bodyFont}; color: ${subTextColor};">${activeSlide.body}</p>
+                    <div class="slide-footer-branding" style="font-family: ${bodyFont}; border-top-color: ${strokeColor}; color: ${subTextColor};">
+                        <span>${brandData.name}</span>
+                        <span>Swipe &rarr;</span>
+                    </div>
+                `;
+            } else if (activeSlide.template === 'product-hero') {
+                html = `
+                    <span class="slide-header-badge" style="font-family: ${bodyFont}; border-bottom-color: ${strokeColor};">${post.category}</span>
+                    <div class="slide-product-image" style="background-image: url('${imgUrl || brandData.photos[0]}'); border-color: ${strokeColor}; box-shadow: 4px 4px 0px ${strokeColor}; flex-grow:1; height:auto;"></div>
+                    <p class="slide-body-text" style="font-family: ${bodyFont}; text-align: center; font-weight:600;">${activeSlide.body}</p>
+                    <div class="slide-footer-branding" style="font-family: ${bodyFont}; border-top-color: ${strokeColor}; color: ${subTextColor};">
+                        <span>${brandData.name}</span>
+                        <span>Swipe &rarr;</span>
+                    </div>
+                `;
+            } else if (activeSlide.template === 'split') {
+                html = `
+                    <span class="slide-header-badge" style="font-family: ${bodyFont}; border-bottom-color: ${strokeColor};">${post.category}</span>
+                    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: center; margin: auto 0;">
+                        <div>
+                            <h3 style="font-family: ${headingFont}; color: ${textColor}; font-size: 16px; margin: 0 0 8px 0;">${activeSlide.title}</h3>
+                            <p style="font-family: ${bodyFont}; color: ${subTextColor}; font-size: 10px; margin:0; line-height:1.4;">${activeSlide.body}</p>
+                        </div>
+                        ${imgUrl ? `<div style="aspect-ratio:1/1; border:2px solid ${strokeColor}; box-shadow:3px 3px 0px ${strokeColor}; background-image:url('${imgUrl}'); background-size:cover; background-position:center; width:100%;"></div>` : `<div style="aspect-ratio:1/1; border:2px dashed ${strokeColor}; width:100%;"></div>`}
+                    </div>
+                    <div class="slide-footer-branding" style="font-family: ${bodyFont}; border-top-color: ${strokeColor}; color: ${subTextColor};">
+                        <span>${brandData.url}</span>
+                        <span>Swipe &rarr;</span>
+                    </div>
+                `;
+            } else if (activeSlide.template === 'bullets') {
+                const list = activeSlide.bullets || ['Key advantage 1', 'Key advantage 2'];
+                html = `
+                    <span class="slide-header-badge" style="font-family: ${bodyFont}; border-bottom-color: ${strokeColor};">${post.category}</span>
+                    <h2 style="font-family: ${headingFont}; color: ${textColor}; font-size: 18px; margin: 12px 0 6px 0;">${activeSlide.title}</h2>
+                    <div class="slide-bullets">
+                        ${list.map((item, bIdx) => `
+                            <div class="slide-bullet-item">
+                                <span class="slide-bullet-num" style="color:var(--orange); font-family:${headingFont}">0${bIdx+1}</span>
+                                <div style="font-family:${bodyFont}; color:${textColor}; font-size:12px; font-weight:600;">${item}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="slide-footer-branding" style="font-family: ${bodyFont}; border-top-color: ${strokeColor}; color: ${subTextColor};">
+                        <span>${brandData.name}</span>
+                        <span>Swipe &rarr;</span>
+                    </div>
+                `;
+            } else if (activeSlide.template === 'quote') {
+                html = `
+                    <span class="slide-header-badge" style="font-family: ${bodyFont}; border-bottom-color: ${strokeColor};">${post.category}</span>
+                    <div style="font-size: 32px; font-family: ${headingFont}; color: var(--orange); line-height:1; text-align:center; margin-top: 10px;">“</div>
+                    <p class="slide-quote-text" style="font-family: ${headingFont}; color: ${textColor};">${activeSlide.body || 'Quote text details'}</p>
+                    <span class="slide-quote-author" style="font-family: ${bodyFont}; color: var(--orange);">${activeSlide.title || 'Source'}</span>
+                    <div class="slide-footer-branding" style="font-family: ${bodyFont}; border-top-color: ${strokeColor}; color: ${subTextColor};">
+                        <span>${brandData.name}</span>
+                        <span>Swipe &rarr;</span>
+                    </div>
+                `;
+            } else if (activeSlide.template === 'cta') {
+                html = `
+                    <span class="slide-header-badge" style="font-family: ${bodyFont}; border-bottom-color: ${strokeColor};">${post.category}</span>
+                    <h2 class="slide-main-title" style="font-family: ${headingFont}; text-align: center; color: ${textColor};">${activeSlide.title}</h2>
+                    <p style="font-family: ${bodyFont}; text-align: center; font-size: 11px; color: ${subTextColor}; margin-bottom: var(--space-sm);">${activeSlide.body}</p>
+                    <div style="text-align: center; margin-bottom: var(--space-md);">
+                        <span class="btn-primary" style="background: var(--orange); border-color: ${strokeColor}; box-shadow: 3px 3px 0px ${strokeColor}; font-size: 10px; padding: 6px 14px; pointer-events: none;">
+                            ORDER NOW
+                        </span>
+                    </div>
+                    <div class="slide-footer-branding" style="font-family: ${bodyFont}; border-top-color: ${strokeColor}; color: ${subTextColor};">
+                        <span>${brandData.url}</span>
+                        <span>Follow Us</span>
+                    </div>
+                `;
+            }
+
+            slideContentArea.innerHTML = html;
+
+            // Render slider dots
+            mockDotsNav.innerHTML = '';
+            post.slides.forEach((_, idx) => {
+                const dot = document.createElement('div');
+                dot.className = `instagram-dot ${idx === activeSlideIndex ? 'active' : ''}`;
+                mockDotsNav.appendChild(dot);
+            });
+
+            // Update indices labels
+            previewIndexLabel.textContent = `${activeSlideIndex + 1} / ${post.slides.length}`;
+            captionTextPreview.textContent = modalCaptionTextarea.value.substring(0, 80) + '...';
+        }
+
+        // Color brightness
+        function isColorDark(hex) {
+            const rgb = hexToRgb(hex);
+            if (!rgb) return false;
+            const hsp = Math.sqrt(
+                0.299 * (rgb.r * rgb.r) +
+                0.587 * (rgb.g * rgb.g) +
+                0.114 * (rgb.b * rgb.b)
+            );
+            return hsp < 155;
+        }
+
+        function hexToRgb(hex) {
+            const res = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return res ? {
+                r: parseInt(res[1], 16),
+                g: parseInt(res[2], 16),
+                b: parseInt(res[3], 16)
+            } : null;
+        }
+
+        // Live sync inputs
+        slideTemplateSelect.addEventListener('change', (e) => {
+            const activeSlide = postIdeas[activePostIndex].slides[activeSlideIndex];
+            activeSlide.template = e.target.value;
+            if (e.target.value === 'bullets' && (!activeSlide.bullets || activeSlide.bullets.length === 0)) {
+                activeSlide.bullets = ['Bright floral aroma', 'Delicate peach acidity', 'Organic washed process'];
+            }
+            activeSlide.generatedImgUrl = null;
+            renderSlideContent();
+            renderSlideEditorImages();
+            renderSlideNavigator();
+            renderPostIdeas();
+        });
+
+        slideTitleInput.addEventListener('input', (e) => {
+            postIdeas[activePostIndex].slides[activeSlideIndex].title = e.target.value;
+            postIdeas[activePostIndex].slides[activeSlideIndex].generatedImgUrl = null;
+            renderSlideContent();
+            renderPostIdeas();
+        });
+
+        slideBodyInput.addEventListener('input', (e) => {
+            postIdeas[activePostIndex].slides[activeSlideIndex].body = e.target.value;
+            postIdeas[activePostIndex].slides[activeSlideIndex].generatedImgUrl = null;
+            renderSlideContent();
+            renderPostIdeas();
+        });
+
+        slideBulletsInput.addEventListener('input', (e) => {
+            const lines = e.target.value.split('\n').filter(l => l.trim() !== '');
+            postIdeas[activePostIndex].slides[activeSlideIndex].bullets = lines;
+            postIdeas[activePostIndex].slides[activeSlideIndex].generatedImgUrl = null;
+            renderSlideContent();
+            renderPostIdeas();
+        });
+
+        modalCaptionTextarea.addEventListener('input', (e) => {
+            postIdeas[activePostIndex].caption = e.target.value;
+            captionTextPreview.textContent = e.target.value.substring(0, 80) + '...';
+        });
+
+        // Prev/Next slide arrow events
+        prevSlideBtn.addEventListener('click', () => {
+            if (activeSlideIndex > 0) {
+                activeSlideIndex--;
+                renderSlideNavigator();
+                renderSlideEditorColors();
+                renderSlideEditorImages();
+                renderSlideContent();
+            }
+        });
+
+        nextSlideBtn.addEventListener('click', () => {
+            const post = postIdeas[activePostIndex];
+            if (activeSlideIndex < post.slides.length - 1) {
+                activeSlideIndex++;
+                renderSlideNavigator();
+                renderSlideEditorColors();
+                renderSlideEditorImages();
+                renderSlideContent();
+            }
+        });
+
+        // 10. DOWNLOAD & SCHEDULE FUNCTIONS
+        downloadSlidesBtn.addEventListener('click', () => {
+            downloadSlidesBtn.disabled = true;
+            downloadSlidesBtn.textContent = 'Preparing files...';
+            setTimeout(() => {
+                downloadSlidesBtn.disabled = false;
+                downloadSlidesBtn.innerHTML = `
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                    Download
+                `;
+                
+                const post = postIdeas[activePostIndex];
+                const data = `RENDER STUDIO BUNDLE\n====================\n\nPost Title: ${post.title}\nBrand: ${brandData.name}\n\nCAPTION:\n--------\n${post.caption}\n\nSLIDES LIST:\n------------\n` +
+                    post.slides.map((s, sIdx) => `Slide ${sIdx+1} [Layout: ${s.template.toUpperCase()} | Color: ${brandData.colors[s.bgIdx].hex}]:\n  Title: "${s.title || ''}"\n  Body: "${s.body || ''}"\n  Bullets: ${(s.bullets || []).join(', ')}`).join('\n\n');
+                
+                const blob = new Blob([data], { type: 'text/plain' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `${post.title.toLowerCase().replace(/[^a-z0-9]/g, '_')}_carousel.txt`;
+                link.click();
+                showToast('Downloaded text configuration package');
+            }, 500);
+        });
+
+        modalScheduleBtn.addEventListener('click', () => switchTab('tab-schedule'));
+        confirmScheduleBtn.addEventListener('click', async () => {
+            if (activePostIndex === -1) return;
+            const post = postIdeas[activePostIndex];
+            
+            const dateVal = scheduleDateInput.value;
+            const timeVal = scheduleTimeInput.value;
+            
+            if (!dateVal || !timeVal) {
+                showToast('Please select date and time');
+                return;
+            }
+
+            confirmScheduleBtn.disabled = true;
+            confirmScheduleBtn.textContent = 'Scheduling...';
+
+            try {
+                const response = await fetch('/api/schedule', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        post: post,
+                        scheduledTime: `${dateVal}T${timeVal}:00`
+                    })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    const dateObj = new Date(`${dateVal}T${timeVal}`);
+                    const options = { weekday: 'short', day: 'numeric', month: 'short' };
+                    const dateStr = dateObj.toLocaleDateString('en-US', options);
+                    
+                    post.status = 'scheduled';
+                    post.scheduledTime = `${dateStr} - ${timeVal}`;
+                    
+                    closeModal();
+                    if (result.simulated) {
+                        showToast(`Scheduled (Simulation Mode. Configure Blotato key in .env)`);
+                    } else {
+                        showToast(`Scheduled on Instagram via Blotato!`);
+                    }
+                } else {
+                    showToast('Failed to schedule: ' + result.error);
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Error connecting to Blotato scheduling API');
+            } finally {
+                confirmScheduleBtn.disabled = false;
+                confirmScheduleBtn.textContent = 'Confirm Schedule';
+            }
+        });
+
+        function getTomorrowStr() {
+            const t = new Date();
+            t.setDate(t.getDate() + 1);
+            return t.toISOString().split('T')[0];
+        }
+
+        // INITIAL LOAD INITIALIZATION
+        renderBrandIdentity();
+        
+        // Auto generate initial Camber posts as requested
+        generatePostIdeas(topicInput.value, 3);
+        renderPostIdeas();
+
+    </script>
+</body>
+</html>
