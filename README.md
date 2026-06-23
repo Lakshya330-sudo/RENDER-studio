@@ -28,8 +28,8 @@ To run this application locally, you'll need Python installed on your machine.
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/your-username/render-studio.git
-   cd render-studio
+   git clone https://github.com/Lakshya330-sudo/RENDER-studio.git
+   cd RENDER-studio
    ```
 
 2. **Configure Environment Variables:**
